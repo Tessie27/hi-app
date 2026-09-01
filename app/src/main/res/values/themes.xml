@@ -2,5 +2,13 @@
 <resources>
     <style name="Theme.Hi" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/app_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/app_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_hi</item>
+        <item name="postSplashScreenTheme">@style/Theme.Hi</item>
     </style>
 </resources>

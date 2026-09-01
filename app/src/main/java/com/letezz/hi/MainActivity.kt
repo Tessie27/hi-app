@@ -1,7 +1,6 @@
 package com.letezz.hi
 
 import android.content.res.Configuration
-import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -30,6 +29,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.set
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -37,10 +40,22 @@ import androidx.navigation.compose.rememberNavController
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private const val SPLASH_DURATION_MS = 1000L
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        var keepSplashOn = true
+        splashScreen.setKeepOnScreenCondition { keepSplashOn }
+        lifecycleScope.launch {
+            delay(SPLASH_DURATION_MS)
+            keepSplashOn = false
+        }
+
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
@@ -59,7 +74,6 @@ object Routes {
     const val WHATSAPP = "whatsapp"
     const val IG       = "ig"
     const val NOISY    = "noisy"
-    const val SPLASH = "splash"
 }
 
 enum class AppTheme { MAIN, WHITE, NIGHT }
@@ -86,8 +100,7 @@ fun HiApp() {
         modifier = Modifier.fillMaxSize(),
         color = colors.background
     ) {
-        NavHost(navController = navController, startDestination = Routes.SPLASH) {
-            composable(Routes.SPLASH)   { SplashScreen(navController) }
+        NavHost(navController = navController, startDestination = Routes.HOME) {
             composable(Routes.HOME)     { HomeScreen(navController, colors) }
             composable(Routes.NAME)     { DisplayScreen("Hi, my name is\nLe Tezz", navController, colors) }
             composable(Routes.SURNAME)  { DisplayScreen("Hi, my surname is\nKhan", navController, colors) }
@@ -100,7 +113,6 @@ fun HiApp() {
 
         // Paintbrush sits on top of all screens
         PaintbrushMenu(
-            currentTheme = currentTheme,
             colors = colors,
             onThemeSelected = { currentTheme = it }
         )
@@ -142,35 +154,6 @@ fun HomeScreen(navController: NavController, colors: ThemeColors) {
             Spacer(modifier = Modifier.height(14.dp))
             HiButton("Hi, it's too noisy here...", fontSize = 13, colors = colors) { navController.navigate(Routes.NOISY) }
         }
-    }
-}
-
-@Composable
-fun SplashScreen(navController: NavController) {
-    var displayedText by remember { mutableStateOf("") }
-
-    LaunchedEffect(Unit) {
-        "One sec...".forEach { char ->
-            displayedText += char
-            delay(140L)
-        }
-        delay(800L) // brief pause after typing finishes
-        navController.navigate(Routes.HOME) {
-            popUpTo(Routes.SPLASH) { inclusive = true }
-        }
-    }
-
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = displayedText,
-            color = Color.White,
-            fontSize = 48.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace
-        )
     }
 }
 
@@ -321,10 +304,10 @@ fun QrCodeImage(content: String, colors: ThemeColors, modifier: Modifier = Modif
         val bitMatrix = writer.encode(content, BarcodeFormat.QR_CODE, 512, 512)
         val width = bitMatrix.width
         val height = bitMatrix.height
-        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bmp = createBitmap(width, height)
         for (x in 0 until width) {
             for (y in 0 until height) {
-                bmp.setPixel(x, y, if (bitMatrix[x, y]) qrColor else AndroidColor.TRANSPARENT)
+                bmp[x, y] = if (bitMatrix[x, y]) qrColor else AndroidColor.TRANSPARENT
             }
         }
         bmp.asImageBitmap()
@@ -338,14 +321,13 @@ fun QrCodeImage(content: String, colors: ThemeColors, modifier: Modifier = Modif
 
 @Composable
 fun PaintbrushMenu(
-    currentTheme: AppTheme,
     colors: ThemeColors,
     onThemeSelected: (AppTheme) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val endPadding = if (isLandscape) 120.dp else 16.dp
+    val endPadding = if (isLandscape) 200.dp else 16.dp
 
     Box(
         modifier = Modifier
