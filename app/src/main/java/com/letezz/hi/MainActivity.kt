@@ -72,6 +72,7 @@ object Routes {
     const val NUMBER   = "number"
     const val WHATSAPP = "whatsapp"
     const val IG       = "ig"
+    const val LINKEDIN = "linkedin"
     const val NOISY    = "noisy"
 }
 
@@ -104,9 +105,10 @@ fun HiApp() {
             composable(Routes.NAME)     { DisplayScreen("Hi, my name is\nLe Tezz", navController, colors) }
             composable(Routes.SURNAME)  { DisplayScreen("Hi, my surname is\nKhan", navController, colors) }
             composable(Routes.HI_MY)    { HiMyScreen(navController, colors) }
-            composable(Routes.NUMBER)   { DisplayScreen("Hi, my number is\n27777777777", navController, colors) }
-            composable(Routes.WHATSAPP) { QrScreen("Hi, my WhatsApp is", "https://wa.me/27777777777", navController, colors) }
-            composable(Routes.IG)       { QrScreen("Hi, my IG is", "https://www.instagram.com/username", navController, colors) }
+            composable(Routes.NUMBER)   { DisplayScreen("Hi, my number is\n072 696 5937", navController, colors) }
+            composable(Routes.WHATSAPP) { QrScreen("Hi, my WhatsApp is", "https://wa.me/27726965937", navController, colors) }
+            composable(Routes.IG)       { QrScreen("Hi, my IG is", "https://www.instagram.com/tezzy27", navController, colors) }
+            composable(Routes.LINKEDIN) { QrScreen("Hi, my LinkedIn is", "https://www.linkedin.com/in/letezz-khan/", navController, colors) }
             composable(Routes.NOISY)    { DisplayScreen("Hi, it's too noisy here,\ncan we go somewhere quieter?", navController, colors) }
         }
 
@@ -191,6 +193,8 @@ fun HiMyScreen(navController: NavController, colors: ThemeColors) {
             HiButton("WhatsApp is...", colors = colors) { navController.navigate(Routes.WHATSAPP) }
             Spacer(modifier = Modifier.height(14.dp))
             HiButton("IG is...", colors = colors)       { navController.navigate(Routes.IG) }
+            Spacer(modifier = Modifier.height(14.dp))
+            HiButton("LinkedIn is...", colors = colors) { navController.navigate(Routes.LINKEDIN) }
         }
     }
 }
